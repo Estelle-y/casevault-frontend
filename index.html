@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CaseVault — Case File Sharing</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">CaseVault</div>
+  <div class="tagline">Secure case-file sharing · regional law practice</div>
+  <div class="user" id="currentUser">signed in as Linhan Wang</div>
+</header>
+
+<main class="page">
+
+  <!-- ============ VIEW 1: EXHIBITS (list) ============ -->
+  <section id="view-list" class="view active">
+    <div class="view-head">
+      <div>
+        <h1>Case files</h1>
+        <p class="sub">All exhibits and recordings held for this matter. Retention is enforced by the workflow, not by the screen.</p>
+      </div>
+      <button class="btn primary" id="btn-open-upload">Upload a file</button>
+    </div>
+
+    <div class="filters">
+      <input type="search" id="search" placeholder="Search by file name or case ID…">
+      <span class="count" id="count">— files</span>
+    </div>
+
+    <table class="grid" id="fileTable">
+      <thead>
+        <tr>
+          <th>File name</th>
+          <th>Case</th>
+          <th>Type</th>
+          <th>Size</th>
+          <th>Uploaded by</th>
+          <th>Status</th>
+          <th>Retained until</th>
+        </tr>
+      </thead>
+      <tbody id="fileBody">
+        <tr><td colspan="7" class="empty">Loading…</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ============ VIEW 2: UPLOAD ============ -->
+  <section id="view-upload" class="view">
+    <div class="view-head">
+      <div>
+        <h1>Upload a case file</h1>
+        <p class="sub">One request, one file. Retention is set to six years from today by the workflow.</p>
+      </div>
+      <button class="btn ghost" id="btn-cancel-upload">Cancel</button>
+    </div>
+
+    <form class="form" id="uploadForm">
+      <label>
+        Case ID
+        <input name="caseId" required value="2026-0143" placeholder="2026-0143">
+      </label>
+      <label>
+        File (max 100 MB — split long recordings)
+        <input name="file" type="file" required id="fileInput">
+      </label>
+      <label>
+        Your user ID
+        <input name="userId" required value="u-0017">
+      </label>
+      <label>
+        Your name
+        <input name="userName" required value="Linhan Wang">
+      </label>
+      <p class="hint" id="uploadHint"></p>
+      <div class="form-actions">
+        <button type="submit" class="btn primary" id="btn-submit-upload">Upload</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ============ VIEW 3: DETAIL ============ -->
+  <section id="view-detail" class="view">
+    <div class="view-head">
+      <div>
+        <button class="btn ghost small" id="btn-back">← Back to case files</button>
+        <h1 id="detailName">File detail</h1>
+        <p class="sub" id="detailCase">—</p>
+      </div>
+      <div class="detail-actions">
+        <button class="btn" id="btn-get-link">Get 30-minute link</button>
+        <button class="btn danger" id="btn-delete">Delete</button>
+      </div>
+    </div>
+
+    <div class="detail-grid">
+      <div class="panel">
+        <h2>Preview</h2>
+        <div class="preview" id="preview">
+          <span>Preview appears here after you request a secure link.</span>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>File details</h2>
+        <dl class="meta" id="detailMeta"></dl>
+      </div>
+    </div>
+
+    <div class="panel" id="editPanel">
+      <h2>Update retention</h2>
+      <div class="edit-row">
+        <input type="date" id="editRetention">
+        <button class="btn" id="btn-save-retention">Save</button>
+      </div>
+      <p class="hint">Shortening this date is refused while the six-year hold applies. Deletion is soft: status becomes “deleted” and the file stops appearing.</p>
+    </div>
+  </section>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

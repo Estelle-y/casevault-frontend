@@ -1,0 +1,76 @@
+# Azure DevOps Pipeline — CaseVault front-end
+# 依据：brief "Set up a CI/CD build pipeline for your front-end using Azure DevOps
+# Pipelines connected to a GitHub repository, following the Lab 10 pattern".
+# 注意：自动部署到线上是 bonus，不是必需。下面默认只做 build（--if-present 那步可选）。
+
+trigger:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  nodeVersion: '20.x'
+  frontendDir: '.'   # 前端文件直接放在仓库根目录
+
+stages:
+  - stage: Build
+    displayName: 'Build front-end'
+    jobs:
+      - job: BuildJob
+        displayName: 'Validate and package static site'
+        steps:
+          - checkout: self
+
+          - task: NodeTool@0
+            displayName: 'Use Node $(nodeVersion)'
+            inputs:
+              versionSpec: $(nodeVersion)
+
+          # 前端是纯静态（HTML/CSS/JS），没有打包步骤，所以这里做的是
+          # "校验 + 打包成 artifact"，这正是 Lab 10 要求的 working build。
+          - script: |
+              echo "Checking front-end files..."
+              test -f "$(frontendDir)/index.html" || { echo "index.html missing"; exit 1; }
+              test -f "$(frontendDir)/app.js"     || { echo "app.js missing"; exit 1; }
+              test -f "$(frontendDir)/styles.css" || { echo "styles.css missing"; exit 1; }
+              echo "All required files present."
+            displayName: 'Validate static site files'
+
+          - task: CopyFiles@2
+            displayName: 'Stage files for publish'
+            inputs:
+              SourceFolder: '$(frontendDir)'
+              Contents: '**'
+              TargetFolder: '$(Build.ArtifactStagingDirectory)/site'
+
+          - task: PublishBuildArtifacts@1
+            displayName: 'Publish build artifact'
+            inputs:
+              PathtoPublish: '$(Build.ArtifactStagingDirectory)/site'
+              ArtifactName: 'casevault-frontend'
+
+  # ---- 可选：部署到 Blob $web（bonus，不做也不扣分）----
+  # 需要先在 Pipeline 变量里配 AZURE_STORAGE_CONNECTION（secret），
+  # 并确认存储账户已启用静态网站（$web）。取消下面整段的注释即可启用。
+  #
+  # - stage: Deploy
+  #   displayName: 'Deploy to $web (bonus)'
+  #   dependsOn: Build
+  #   jobs:
+  #     - job: DeployJob
+  #       steps:
+  #         - download: current
+  #           artifact: casevault-frontend
+  #         - task: AzureCLI@2
+  #           inputs:
+  #             azureSubscription: '<你的服务连接名>'
+  #             scriptType: 'bash'
+  #             scriptLocation: 'inlineScript'
+  #             inlineScript: |
+  #               az storage blob upload-batch \
+  #                 --destination '$web' \
+  #                 --source '$(Pipeline.Workspace)/casevault-frontend' \
+  #                 --overwrite
